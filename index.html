@@ -16,7 +16,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg2);padding:12px 14px 8
 main{padding:0 14px 30px}
 .box{background:var(--bg);border-radius:14px;padding:14px;margin-top:10px}
 .row{display:flex;gap:8px}
-input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg2);color:var(--tx);border-radius:10px;padding:11px 12px;font:inherit;font-size:16px}
+input{width:100%;flex:1;min-width:0;border:1px solid var(--line);background:var(--bg2);color:var(--tx);border-radius:10px;padding:11px 12px;font:inherit;font-size:16px}
 .btn{border:0;border-radius:10px;padding:11px 14px;font:inherit;font-weight:600;background:var(--bg2);color:var(--tx)}
 .btn.pri{background:var(--acc);color:var(--acctx)}.btn:disabled{opacity:.5}
 .hint{color:var(--hint);font-size:13px;margin-top:8px}
@@ -71,16 +71,18 @@ function render() {
   const m = $("#main");
   if (S.tab === "d") { m.innerHTML = `<div class="box empty">Реестр документов Didox появится здесь,<br>как только подключим токен Didox.</div>`; return; }
   if (S.card) { m.innerHTML = partnerCard(S.card); $("#back").onclick = () => { S.card = null; render(); }; $("#recheck").onclick = () => run(S.card.tin, true); return; }
-  m.innerHTML = `<div class="box"><div class="row"><input id="tin" inputmode="numeric" maxlength="9" placeholder="ИНН юрлица, 9 цифр" value="${esc(S.typed || "")}"><button class="btn pri" id="go">Проверить</button></div>
-    <div class="hint" id="st">${S.busy ? `<span class="spin"></span>${esc(S.busy)}` : S.msg ? `<span class="${S.msgErr ? "err" : ""}">${esc(S.msg)}</span>` : `Данные из налоговой. Проверок сегодня: ${S.used} из ${S.limit}.`}</div></div>
-    <div class="box"><input id="q" type="search" placeholder="Поиск по названию или ИНН" value="${esc(S.q)}">
-    <div id="list">${S.list === null ? `<div class="empty"><span class="spin"></span>Загрузка…</div>` : S.list.length ? S.list.map((p) => `<div class="item" data-tin="${esc(p.tin)}"><span class="dot ${p.error ? "err" : p.active ? "" : "bad"}"></span><div class="grow"><div class="nm">${esc(p.name || p.tin)}</div><div class="meta">${esc(p.tin)} · ${esc(p.error ? "не проверен" : p.status_name || "")} · ${ago(p.checked_at)}</div></div></div>`).join("") : `<div class="empty">Пока никого не проверяли</div>`}</div></div>`;
+  const isTin = /^\d{9}$/.test(S.q);
+  m.innerHTML = `<div class="box"><div class="row"><input id="tin" type="search" autocomplete="off" placeholder="ИНН или название" value="${esc(S.q)}"><button class="btn pri" id="go">Проверить</button></div>
+    <div class="hint" id="st">${S.busy ? `<span class="spin"></span>${esc(S.busy)}` : S.msg ? `<span class="${S.msgErr ? "err" : ""}">${esc(S.msg)}</span>` : `ИНН (9 цифр) — проверка в налоговой. Название — поиск среди известных контрагентов. Проверок сегодня: ${S.used} из ${S.limit}.`}</div></div>
+    <div class="box"><div class="meta" style="margin-bottom:4px">${S.q ? "Найдено" : "Проверенные контрагенты"}</div>
+    <div id="list">${S.list === null ? `<div class="empty"><span class="spin"></span>Загрузка…</div>` : S.list.length ? S.list.map((p) => `<div class="item" data-tin="${esc(p.tin)}"><span class="dot ${p.error ? "err" : p.active ? "" : "bad"}"></span><div class="grow"><div class="nm">${esc(p.name || p.tin)}</div><div class="meta">${esc(p.tin)} · ${esc(p.error ? "не проверен" : p.status_name || "")} · ${ago(p.checked_at)}</div></div></div>`).join("") : S.q ? `<div class="empty">${isTin ? "Этого ИНН ещё нет в базе — нажмите «Проверить»" : "Среди известных контрагентов не нашлось.<br>Налоговая ищет только по ИНН — введите 9 цифр."}</div>` : `<div class="empty">Пока никого не проверяли</div>`}</div></div>`;
   const tin = $("#tin");
-  tin.oninput = () => { tin.value = tin.value.replace(/\D/g, "").slice(0, 9); S.typed = tin.value; };
-  tin.onkeydown = (e) => { if (e.key === "Enter") run(tin.value); };
-  $("#go").onclick = () => run(tin.value);
-  $("#go").disabled = !!S.busy;
-  let t; $("#q").oninput = (e) => { S.q = e.target.value; clearTimeout(t); t = setTimeout(load, 300); };
+  const go = $("#go");
+  const upd = () => { go.disabled = !!S.busy || !/^\d{9}$/.test(tin.value.trim()); };
+  let t; tin.oninput = () => { S.q = tin.value.trim(); S.msg = null; upd(); clearTimeout(t); t = setTimeout(load, 300); };
+  tin.onkeydown = (e) => { if (e.key === "Enter" && /^\d{9}$/.test(tin.value.trim())) run(tin.value); };
+  go.onclick = () => run(tin.value);
+  upd();
   m.querySelectorAll(".item").forEach((el) => el.onclick = () => open(el.dataset.tin));
 }
 
@@ -99,7 +101,7 @@ async function run(tin, force = false) {
   while (Date.now() - t0 < 180e3) {
     await new Promise((ok) => setTimeout(ok, 4000));
     const j = await api("job", { id: r.job });
-    if (j.status === "done" && j.partner) { S.busy = null; S.card = j.partner; S.typed = ""; tg?.HapticFeedback?.notificationOccurred("success"); render(); load(); return; }
+    if (j.status === "done" && j.partner) { S.busy = null; S.card = j.partner; S.q = ""; tg?.HapticFeedback?.notificationOccurred("success"); render(); load(); return; }
     if (j.status === "error" || j.error) { S.busy = null; S.msg = j.error || "Ошибка проверки"; S.msgErr = true; render(); load(); return; }
   }
   S.busy = null; S.msg = "Налоговая отвечает долго. Результат появится в списке — загляните через пару минут."; S.msgErr = false; render();
