@@ -99,7 +99,7 @@ async function run(tin, force = false) {
   S.busy = "Запрос в налоговую через шлюз в Ташкенте… обычно до минуты"; render();
   const t0 = Date.now();
   while (Date.now() - t0 < 180e3) {
-    await new Promise((ok) => setTimeout(ok, 4000));
+    await new Promise((ok) => setTimeout(ok, 2000));
     const j = await api("job", { id: r.job });
     if (j.status === "done" && j.partner) { S.busy = null; S.card = j.partner; S.q = ""; tg?.HapticFeedback?.notificationOccurred("success"); render(); load(); return; }
     if (j.status === "error" || j.error) { S.busy = null; S.msg = j.error || "Ошибка проверки"; S.msgErr = true; render(); load(); return; }
