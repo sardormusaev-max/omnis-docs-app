@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OMNIS · Документооборот</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:var(--tg-theme-bg-color,#fff);--bg2:var(--tg-theme-secondary-bg-color,#f2f3f5);--tx:var(--tg-theme-text-color,#111);--hint:var(--tg-theme-hint-color,#8a8f98);--acc:var(--tg-theme-button-color,#2f7cf6);--acctx:var(--tg-theme-button-text-color,#fff);--line:color-mix(in srgb,var(--hint) 25%,transparent);--ok:#1f9d55;--bad:#d64545}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg2);color:var(--tx);font:15px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg2);padding:12px 14px 8px}
+.ttl{font-weight:700;font-size:18px}.sub{color:var(--hint);font-size:13px;margin-top:2px}
+.tabs{display:flex;gap:6px;margin-top:10px;background:var(--bg);border-radius:12px;padding:4px}
+.tabs button{flex:1;border:0;background:none;color:var(--tx);padding:8px;border-radius:9px;font:inherit;font-weight:600}
+.tabs button.on{background:var(--acc);color:var(--acctx)}
+main{padding:0 14px 30px}
+.box{background:var(--bg);border-radius:14px;padding:14px;margin-top:10px}
+.row{display:flex;gap:8px}
+input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg2);color:var(--tx);border-radius:10px;padding:11px 12px;font:inherit;font-size:16px}
+.btn{border:0;border-radius:10px;padding:11px 14px;font:inherit;font-weight:600;background:var(--bg2);color:var(--tx)}
+.btn.pri{background:var(--acc);color:var(--acctx)}.btn:disabled{opacity:.5}
+.hint{color:var(--hint);font-size:13px;margin-top:8px}
+.item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--ok)}.dot.bad{background:var(--bad)}.dot.err{background:var(--hint)}
+.nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meta{color:var(--hint);font-size:13px}
+.grow{flex:1;min-width:0}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border-radius:20px;background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.badge.bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:7px 12px}dt{color:var(--hint);font-size:13px}dd{margin:0;word-break:break-word}
+.big{font-size:17px;font-weight:700;margin:2px 0 6px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:s 1s linear infinite;vertical-align:-2px;margin-right:6px}@keyframes s{to{transform:rotate(360deg)}}
+.empty{color:var(--hint);text-align:center;padding:24px 8px}
+.err{color:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+  <div class="ttl">OMNIS · Документооборот</div>
+  <div class="sub" id="who">&nbsp;</div>
+  <div class="tabs"><button data-t="p" class="on">Контрагенты</button><button data-t="d">Документы</button></div>
+</header>
+<main id="main"></main>
+<script>
+const API = "https://nrszupwnnzlnfxeqrbnb.supabase.co/functions/v1/docs-app?forceFunctionRegion=eu-central-1";
+const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
+const INIT = tg?.initData || "";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const money = (n) => n == null ? "—" : String(Math.round(+n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const ago = (t) => { if (!t) return "—"; const d = Math.floor((Date.now() - Date.parse(t)) / 864e5); return d <= 0 ? "сегодня" : d === 1 ? "вчера" : d + " дн. назад"; };
+async function api(action, body = {}) {
+  const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-tg-init": INIT }, body: JSON.stringify({ action, ...body }) });
+  return r.json().catch(() => ({ error: "Нет связи с сервером" }));
+}
+let S = { tab: "p", q: "", list: null, used: 0, limit: 95, card: null, busy: null };
+
+function partnerCard(p) {
+  const st = p.active ? `<span class="badge">${esc(p.status_name || "Действующее")}</span>` : `<span class="badge bad">⚠️ ${esc(p.status_name || "Недействующее")}</span>`;
+  const row = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : "";
+  return `<div class="box"><div class="big">${esc(p.short_name || p.name)}</div>${st}
+    <dl>${row("ИНН", p.tin)}${row("Полное", p.name)}${row("Руководитель", p.director)}${row("Бухгалтер", p.accountant)}
+    ${row("НДС", p.vat_number ? "плательщик, № " + p.vat_number : "не плательщик НДС")}${row("Вид деятельности", p.oked ? p.oked + (p.oked_name ? " — " + p.oked_name.toLowerCase() : "") : "")}
+    ${row("Форма", p.opf)}${row("Регистрация", [p.registration_date, p.registration_number && "№ " + p.registration_number].filter(Boolean).join(", "))}
+    ${row("Перерегистрация", p.reregistration_date)}${row("Уставный фонд", p.business_fund ? money(p.business_fund) + " сум" : "")}
+    ${row("Адрес", p.address)}${p.liquidation_date ? row("Ликвидация", p.liquidation_date + (p.liquidation_reason ? " — " + p.liquidation_reason : "")) : ""}
+    ${row("Проверено", ago(p.checked_at))}</dl>
+    <div class="row" style="margin-top:12px"><button class="btn" id="back">← К списку</button><button class="btn" id="recheck">Проверить заново</button></div></div>`;
+}
+
+function render() {
+  const m = $("#main");
+  if (S.tab === "d") { m.innerHTML = `<div class="box empty">Реестр документов Didox появится здесь,<br>как только подключим токен Didox.</div>`; return; }
+  if (S.card) { m.innerHTML = partnerCard(S.card); $("#back").onclick = () => { S.card = null; render(); }; $("#recheck").onclick = () => run(S.card.tin, true); return; }
+  m.innerHTML = `<div class="box"><div class="row"><input id="tin" inputmode="numeric" maxlength="9" placeholder="ИНН юрлица, 9 цифр" value="${esc(S.typed || "")}"><button class="btn pri" id="go">Проверить</button></div>
+    <div class="hint" id="st">${S.busy ? `<span class="spin"></span>${esc(S.busy)}` : S.msg ? `<span class="${S.msgErr ? "err" : ""}">${esc(S.msg)}</span>` : `Данные из налоговой. Проверок сегодня: ${S.used} из ${S.limit}.`}</div></div>
+    <div class="box"><input id="q" type="search" placeholder="Поиск по названию или ИНН" value="${esc(S.q)}">
+    <div id="list">${S.list === null ? `<div class="empty"><span class="spin"></span>Загрузка…</div>` : S.list.length ? S.list.map((p) => `<div class="item" data-tin="${esc(p.tin)}"><span class="dot ${p.error ? "err" : p.active ? "" : "bad"}"></span><div class="grow"><div class="nm">${esc(p.name || p.tin)}</div><div class="meta">${esc(p.tin)} · ${esc(p.error ? "не проверен" : p.status_name || "")} · ${ago(p.checked_at)}</div></div></div>`).join("") : `<div class="empty">Пока никого не проверяли</div>`}</div></div>`;
+  const tin = $("#tin");
+  tin.oninput = () => { tin.value = tin.value.replace(/\D/g, "").slice(0, 9); S.typed = tin.value; };
+  tin.onkeydown = (e) => { if (e.key === "Enter") run(tin.value); };
+  $("#go").onclick = () => run(tin.value);
+  $("#go").disabled = !!S.busy;
+  let t; $("#q").oninput = (e) => { S.q = e.target.value; clearTimeout(t); t = setTimeout(load, 300); };
+  m.querySelectorAll(".item").forEach((el) => el.onclick = () => open(el.dataset.tin));
+}
+
+async function load() { const r = await api("partners", { q: S.q }); if (r.error) { S.msg = r.error; S.msgErr = true; S.list = []; } else { S.list = r.items; S.used = r.used_today; S.limit = r.limit; } render(); }
+async function open(tin) { const r = await api("partner", { tin }); if (r.partner) { S.card = r.partner; render(); } }
+
+async function run(tin, force = false) {
+  tin = String(tin || "").replace(/\D/g, "");
+  if (tin.length !== 9) { S.msg = "Нужно 9 цифр ИНН"; S.msgErr = true; S.card = null; render(); return; }
+  S.card = null; S.msg = null; S.busy = "Отправляю запрос…"; render();
+  const r = await api("check", { tin, force });
+  if (r.error) { S.busy = null; S.msg = r.error; S.msgErr = true; render(); return; }
+  if (r.partner && !r.queued) { S.busy = null; S.card = r.partner; tg?.HapticFeedback?.notificationOccurred("success"); render(); load(); return; }
+  S.busy = "Запрос в налоговую через шлюз в Ташкенте… обычно до минуты"; render();
+  const t0 = Date.now();
+  while (Date.now() - t0 < 180e3) {
+    await new Promise((ok) => setTimeout(ok, 4000));
+    const j = await api("job", { id: r.job });
+    if (j.status === "done" && j.partner) { S.busy = null; S.card = j.partner; S.typed = ""; tg?.HapticFeedback?.notificationOccurred("success"); render(); load(); return; }
+    if (j.status === "error" || j.error) { S.busy = null; S.msg = j.error || "Ошибка проверки"; S.msgErr = true; render(); load(); return; }
+  }
+  S.busy = null; S.msg = "Налоговая отвечает долго. Результат появится в списке — загляните через пару минут."; S.msgErr = false; render();
+}
+
+document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => { document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b)); S.tab = b.dataset.t; S.card = null; render(); });
+(async () => {
+  if (!INIT) { $("#main").innerHTML = `<div class="box empty">Откройте через бота <b>@omnis_docflow_bot</b> в Telegram.</div>`; return; }
+  render();
+  const me = await api("me");
+  if (me.error) { $("#main").innerHTML = `<div class="box empty err">${esc(me.error)}</div>`; return; }
+  $("#who").textContent = me.name;
+  load();
+})();
+</script>
+</body>
+</html>
