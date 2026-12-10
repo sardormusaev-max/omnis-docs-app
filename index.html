@@ -6,9 +6,9 @@
 <title>OMNIS · Документооборот</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:var(--tg-theme-bg-color,#fff);--bg2:var(--tg-theme-secondary-bg-color,#f2f3f5);--tx:var(--tg-theme-text-color,#111);--hint:var(--tg-theme-hint-color,#8a8f98);--acc:var(--tg-theme-button-color,#2f7cf6);--acctx:var(--tg-theme-button-text-color,#fff);--line:color-mix(in srgb,var(--hint) 25%,transparent);--ok:#1f9d55;--bad:#d64545}
+:root{--tgtop:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));--bg:var(--tg-theme-bg-color,#fff);--bg2:var(--tg-theme-secondary-bg-color,#f2f3f5);--tx:var(--tg-theme-text-color,#111);--hint:var(--tg-theme-hint-color,#8a8f98);--acc:var(--tg-theme-button-color,#2f7cf6);--acctx:var(--tg-theme-button-text-color,#fff);--line:color-mix(in srgb,var(--hint) 25%,transparent);--ok:#1f9d55;--bad:#d64545}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg2);color:var(--tx);font:15px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
-header{position:sticky;top:0;z-index:5;background:var(--bg2);padding:12px 14px 8px}
+header{position:sticky;top:0;z-index:5;background:var(--bg2);padding:calc(12px + var(--tgtop)) 14px 8px}
 .ttl{font-weight:700;font-size:18px}.sub{color:var(--hint);font-size:13px;margin-top:2px}
 .tabs{display:flex;gap:6px;margin-top:10px;background:var(--bg);border-radius:12px;padding:4px}
 .tabs button{flex:1;border:0;background:none;color:var(--tx);padding:8px;border-radius:9px;font:inherit;font-weight:600}
@@ -43,6 +43,15 @@ dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:7px 12px}dt{c
 <script>
 const API = "https://nrszupwnnzlnfxeqrbnb.supabase.co/functions/v1/docs-app?forceFunctionRegion=eu-central-1";
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
+function goFull() {
+  // Полный экран на телефоне (Bot API 8.0+); на компьютере оставляем обычное окно
+  try {
+    const mobile = tg.platform === "ios" || tg.platform === "android";
+    if (tg.isVersionAtLeast && tg.isVersionAtLeast("7.7")) tg.disableVerticalSwipes();
+    if (mobile && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0") && !tg.isFullscreen) tg.requestFullscreen();
+  } catch (e) {}
+}
+if (tg) goFull();
 const INIT = tg?.initData || "";
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
