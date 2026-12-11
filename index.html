@@ -5,126 +5,376 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OMNIS · Документооборот</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style>
-:root{--tgtop:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));--bg:var(--tg-theme-bg-color,#fff);--bg2:var(--tg-theme-secondary-bg-color,#f2f3f5);--tx:var(--tg-theme-text-color,#111);--hint:var(--tg-theme-hint-color,#8a8f98);--acc:var(--tg-theme-button-color,#2f7cf6);--acctx:var(--tg-theme-button-text-color,#fff);--line:color-mix(in srgb,var(--hint) 25%,transparent);--ok:#1f9d55;--bad:#d64545}
-*{box-sizing:border-box}html,body{margin:0;background:var(--bg2);color:var(--tx);font:15px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
-header{position:sticky;top:0;z-index:5;background:var(--bg2);padding:calc(12px + var(--tgtop)) 14px 8px}
-.ttl{font-weight:700;font-size:18px}.sub{color:var(--hint);font-size:13px;margin-top:2px}
-.tabs{display:flex;gap:6px;margin-top:10px;background:var(--bg);border-radius:12px;padding:4px}
-.tabs button{flex:1;border:0;background:none;color:var(--tx);padding:8px;border-radius:9px;font:inherit;font-weight:600}
-.tabs button.on{background:var(--acc);color:var(--acctx)}
-main{padding:0 14px 30px}
-.box{background:var(--bg);border-radius:14px;padding:14px;margin-top:10px}
-.row{display:flex;gap:8px}
-input{width:100%;flex:1;min-width:0;border:1px solid var(--line);background:var(--bg2);color:var(--tx);border-radius:10px;padding:11px 12px;font:inherit;font-size:16px}
-.btn{border:0;border-radius:10px;padding:11px 14px;font:inherit;font-weight:600;background:var(--bg2);color:var(--tx)}
-.btn.pri{background:var(--acc);color:var(--acctx)}.btn:disabled{opacity:.5}
-.hint{color:var(--hint);font-size:13px;margin-top:8px}
-.item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
-.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--ok)}.dot.bad{background:var(--bad)}.dot.err{background:var(--hint)}
-.nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meta{color:var(--hint);font-size:13px}
-.grow{flex:1;min-width:0}
-.badge{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border-radius:20px;background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
-.badge.bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
-dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:7px 12px}dt{color:var(--hint);font-size:13px}dd{margin:0;word-break:break-word}
-.big{font-size:17px;font-weight:700;margin:2px 0 6px}
-.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:s 1s linear infinite;vertical-align:-2px;margin-right:6px}@keyframes s{to{transform:rotate(360deg)}}
-.empty{color:var(--hint);text-align:center;padding:24px 8px}
-.err{color:var(--bad)}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@500;600;700&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>:root{--tgtop:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))}
+
+:root{--navy:#193E75;--deep:#121F32;--steel:#8992A1;--gb:#B5C2D5;--paper:#ECECEC;--sheet:#fff;--ink:#121F32;--line:#D3DAE4;--ice:#9CC8FF;--alert:#E0675B;--ok:#3E9B78;--tag:#E4EAF3;--disp:"Alumni Sans","Arial Narrow",sans-serif;--txt:"Geist",-apple-system,system-ui,sans-serif}
+html.dark{--paper:#0C1524;--sheet:#16233A;--ink:#E9EEF5;--line:#22324D;--tag:#1F3152;--steel:#8E9BB0}
+*{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 var(--txt);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:460px;margin:0 auto;min-height:100vh;padding:var(--tgtop,0px) 0 40px}
+.demo{font-size:12px;text-align:center;padding:6px;color:var(--steel)}
+.vsw{display:inline-flex;gap:4px;margin-top:6px;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:3px}
+.vsw button{border:0;background:none;border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer;color:var(--steel)}.vsw button.on{background:var(--deep);color:#fff}
+.filters .seg.typ5{grid-template-columns:auto 1.6fr 1fr 1.2fr auto}.filters .seg.typ5 button{padding:8px 6px}
+.filters .seg.tsel{grid-template-columns:1fr 1.6fr}
+.filters .seg .dd{display:flex;align-items:center;justify-content:center;gap:4px}
+.tlist{width:100%;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:4px;display:grid}
+.tlist button{display:flex;justify-content:space-between;align-items:center;border:0;background:none;padding:11px 12px;border-radius:9px;font-size:14px;cursor:pointer;color:var(--ink);text-align:left}
+.tlist button+button{border-top:1px solid var(--line);border-radius:0}
+.tlist button.on{background:var(--navy);color:#fff;border-radius:9px}.tlist button.on+button{border-top-color:transparent}
+.tlist .cnt{color:var(--steel);font-size:13px}.tlist button.zero:not(.on){color:var(--steel)}.tlist button.on .cnt{color:var(--gb)}
+.more{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:6px}
+.more button{border:1px solid var(--line);background:none;border-radius:9px;padding:8px 4px;font-size:13px;cursor:pointer;color:var(--ink)}.more button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.caret{display:inline-block;transition:transform .15s;margin-left:3px}.caret.up{transform:rotate(180deg)}
+.hero{background:linear-gradient(165deg,var(--navy) 0%,var(--deep) 100%);color:#fff;border-radius:0 0 26px 26px;padding:16px 16px 18px}
+.hrow{display:flex;align-items:flex-start;gap:10px}
+.h1{font:700 clamp(28px,8.6vw,38px)/1 var(--disp);letter-spacing:.2px}
+.hrow>div:first-child{min-width:0}
+.hsub{color:var(--gb);font-size:13px;margin-top:4px}
+.gbtn{border:1px solid rgba(181,194,213,.35);background:rgba(255,255,255,.06);color:#fff;border-radius:12px;height:40px;padding:0 12px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;cursor:pointer;flex:none}
+.gbtn svg{width:17px;height:17px}
+.back{background:none;border:0;color:var(--gb);padding:0;display:flex;align-items:center;gap:4px;font-size:14px;cursor:pointer;margin-bottom:12px}
+.board{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:16px}
+.tile{display:flex;align-items:center;gap:10px;min-height:52px;border-radius:14px;padding:6px 10px;background:rgba(255,255,255,.07);border:1px solid rgba(181,194,213,.14);cursor:pointer;text-align:left;transition:background .15s}
+.tile .n{font:700 34px/1 var(--disp);display:block;min-width:22px;text-align:center;flex:none}
+.tile .l{font-size:12px;color:var(--gb);display:block;line-height:1.25}
+.tile.ice .n{color:var(--ice)}.tile.alert .n{color:#FF9B8E}
+.tile.on{background:#fff;border-color:#fff}.tile.on .n{color:var(--navy)}.tile.on .l{color:var(--steel)}.tile.on.alert .n{color:var(--alert)}
+.tile:focus-visible,.gbtn:focus-visible,.seg button:focus-visible,.row:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+.pad{padding:0 14px}
+.bcard{background:linear-gradient(165deg,var(--navy) 0%,var(--deep) 100%);color:#fff;border-radius:22px;padding:16px;margin-top:6px}
+.bcard.tight{padding:8px}
+.bcard .board{margin-top:0}
+.filters{flex-direction:column;align-items:stretch}
+.filters .seg{display:grid;width:100%}
+.filters .seg.dir{grid-template-columns:auto 1fr 1fr}.filters .seg.typ{grid-template-columns:auto 1.5fr 1fr 1fr}
+.filters .seg button{padding:8px 8px;white-space:nowrap;position:relative}
+.filters .seg button+button::before{content:"";position:absolute;left:0;top:25%;bottom:25%;width:1px;background:var(--line);transition:opacity .15s}
+.filters .seg button.on::before,.filters .seg button.on+button::before{opacity:0}
+.tile.okt .n{color:#8FE0BF}
+.tile.wide.on .n{color:var(--ok)}
+.search{margin-top:6px;position:relative}
+.search input{width:100%;border:1px solid var(--line);background:var(--sheet);border-radius:14px;padding:13px 14px;font-size:16px}
+.search input:focus{outline:2px solid var(--navy);outline-offset:-1px}
+.inncheck{display:flex;align-items:center;gap:12px;margin-top:6px;padding:12px 14px;border-radius:14px;background:var(--navy);color:#fff;cursor:pointer}
+.inncheck small{display:block;color:var(--gb);font-size:12px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+.seg{display:flex;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;padding:6px 11px;border-radius:9px;font-size:13px;cursor:pointer;color:var(--steel)}
+.seg button.on{background:var(--navy);color:#fff}
+.sheet{background:var(--sheet);border-radius:20px;margin-top:6px;padding:4px 14px}
+.gh{font:600 20px/1 var(--disp);color:var(--steel);padding:14px 0 4px;letter-spacing:.3px}
+.row{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.row:last-child{border:0}
+.tag{width:46px;height:46px;border-radius:13px;background:var(--tag);color:var(--navy);flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 17px/1 var(--disp);position:relative}
+html.dark .tag{color:var(--ice)}
+.tag svg{width:12px;height:12px;margin-top:3px;opacity:.75}
+.mid{flex:1;min-width:0}
+.t1{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t2{color:var(--steel);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t2.ml{white-space:normal}
+.right{text-align:right;flex:none;max-width:42%}
+.amt{font:600 21px/1 var(--disp)}
+.st{font-size:12px;margin-top:3px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.st i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+.s-us{color:#2F6FD0}.s-pt{color:var(--steel)}.s-ok{color:var(--ok)}.s-bad{color:var(--alert)}
+html.dark .s-us{color:var(--ice)}
+.foot{color:var(--steel);font-size:12px;text-align:center;margin-top:14px}
+.dnum{font:700 44px/0.95 var(--disp);margin-top:6px;word-break:break-word}
+.dkind{color:var(--gb);font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:5px 10px;border-radius:20px;margin-top:12px}
+.c-us{background:rgba(156,200,255,.16);color:var(--ice)}.c-pt{background:rgba(181,194,213,.14);color:var(--gb)}.c-ok{background:rgba(62,155,120,.22);color:#8FE0BF}.c-bad{background:rgba(224,103,91,.2);color:#FFB0A6}
+.hamt{font:600 30px/1 var(--disp);margin-top:14px}.hamt small{font:500 14px var(--txt);color:var(--gb);margin-left:4px}
+.track{display:flex;align-items:center;gap:0;margin:14px 0 6px}
+.node{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;width:76px;font-size:12px;color:var(--steel);text-align:center}
+.node b{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;border:2px solid var(--line);color:var(--steel);background:var(--sheet)}
+.node.ok b{background:var(--ok);border-color:var(--ok);color:#fff}.node.bad b{background:var(--alert);border-color:var(--alert);color:#fff}.node.wait b{border-color:var(--navy);color:var(--navy);border-style:dashed}
+html.dark .node.wait b{border-color:var(--ice);color:var(--ice)}
+.bar{flex:1;height:2px;background:var(--line);margin-bottom:22px}.bar.ok{background:var(--ok)}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}.kv:last-child{border:0}
+.kv span:first-child{color:var(--steel)}.kv span:last-child{text-align:right}
+.lnk{color:var(--navy);font-weight:600;cursor:pointer}
+html.dark .lnk{color:var(--ice)}
+.backbar{display:inline-flex;align-items:center;gap:4px;margin-top:8px;border:1px solid var(--line);background:var(--sheet);color:var(--navy);border-radius:12px;padding:8px 12px 8px 8px;font-size:14px;font-weight:500;cursor:pointer}
+html.dark .backbar{color:var(--ice)}
+.sheet.card{padding:16px 14px}
+.navbar{display:flex;align-items:center;gap:10px;margin-top:8px}.navbar .backbar{margin:0;flex:none}
+.where{flex:1;min-width:0;text-align:right;font:700 22px/1.05 var(--disp);color:var(--steel);letter-spacing:.2px}
+.dstep{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.dstep:last-child{border:0}
+.dm{width:24px;height:24px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff}.dm.ok{background:var(--ok)}.dm.bad{background:var(--alert)}
+.dt{font-weight:600;font-size:14px}.db{font-size:13px;color:var(--steel)}.db b{color:var(--ink);font-weight:600}
+.upd{border:0;background:none;padding:0 0 0 8px;color:var(--navy);font-weight:600;font-size:14px;cursor:pointer}
+html.dark .upd{color:var(--ice)}
+.homebtn{flex:none;height:38px;padding:0 12px;border:1px solid var(--line);background:var(--sheet);color:var(--navy);border-radius:12px;font-size:14px;font-weight:500;cursor:pointer}
+html.dark .homebtn{color:var(--ice)}
+.sigtext{text-align:center;font-weight:600;font-size:14px;margin-top:2px}
+.ctitle{font:700 30px/1 var(--disp);letter-spacing:.2px}
+.csub{color:var(--steel);font-size:13px;margin-top:6px}
+.k-us{background:rgba(47,111,208,.12);color:#2F6FD0}.k-pt{background:rgba(137,146,161,.15);color:var(--steel)}.k-ok{background:rgba(62,155,120,.14);color:var(--ok)}.k-bad{background:rgba(224,103,91,.13);color:var(--alert)}
+html.dark .k-us{color:var(--ice);background:rgba(156,200,255,.14)}
+.card .chip{margin-top:10px}
+.warnbox{border-radius:14px;padding:11px 13px;margin-top:12px;background:rgba(224,103,91,.1);color:var(--alert);font-size:14px}
+.btns{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin-top:14px}
+.btn{border:1px solid var(--line);background:var(--sheet);border-radius:14px;padding:13px;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.note{color:var(--steel);font-size:13px;margin-top:10px}
+.tl{padding:6px 0 10px}.tli{display:flex;gap:12px;position:relative;padding:6px 0 6px}
+.tli:before{content:"";position:absolute;left:5px;top:18px;bottom:-6px;width:2px;background:var(--line)}.tli:last-child:before{display:none}
+.tli i{width:12px;height:12px;border-radius:50%;background:var(--gb);margin-top:4px;flex:none}.tli:last-child i{background:var(--navy)}
+.tli b{font-weight:500;font-size:13px;color:var(--steel);min-width:76px}
+.empty{color:var(--steel);text-align:center;padding:26px 8px}
+.spin.dark{border-color:var(--line);border-top-color:var(--navy)}
+.spin{width:22px;height:22px;border:2px solid rgba(181,194,213,.3);border-top-color:#fff;border-radius:50%;animation:s 1s linear infinite;display:inline-block;vertical-align:-6px;margin-right:10px}@keyframes s{to{transform:rotate(360deg)}}
+.pdot{width:10px;height:10px;border-radius:50%;flex:none}
+.why{font-size:12px;margin-top:2px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(10px);background:var(--deep);color:#fff;padding:11px 15px;border-radius:14px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;max-width:90%}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.more-btn{display:block;width:100%;margin:10px 0 4px;border:1px solid var(--line);background:none;border-radius:12px;padding:11px;font-weight:500;cursor:pointer;color:var(--navy)}
+html.dark .more-btn{color:var(--ice)}
+.mini{font-size:12px;color:var(--steel)}
+.drow{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}.drow:last-child{border:0}
+.drow .tag{width:38px;height:38px;font-size:15px;border-radius:11px}
+.cur{background:rgba(25,62,117,.06);border-radius:10px;padding-left:6px;padding-right:6px}
+.err{color:var(--alert)}
+.center{text-align:center}
 </style>
 </head>
 <body>
-<header>
-  <div class="ttl">OMNIS · Документооборот</div>
-  <div class="sub" id="who">&nbsp;</div>
-  <div class="tabs"><button data-t="p" class="on">Контрагенты</button><button data-t="d">Документы</button></div>
-</header>
-<main id="main"></main>
+<div class="wrap"><div id="app"></div></div>
+<div class="toast" id="toast" role="status"></div>
 <script>
+// OMNIS · Документооборот — Mini App (рабочая версия по прототипу v3). Данные — через функцию docs-app.
 const API = "https://nrszupwnnzlnfxeqrbnb.supabase.co/functions/v1/docs-app?forceFunctionRegion=eu-central-1";
-const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-function goFull() {
-  // Полный экран на телефоне (Bot API 8.0+); на компьютере оставляем обычное окно
-  try {
-    const mobile = tg.platform === "ios" || tg.platform === "android";
-    if (tg.isVersionAtLeast && tg.isVersionAtLeast("7.7")) tg.disableVerticalSwipes();
-    if (mobile && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0") && !tg.isFullscreen) tg.requestFullscreen();
-  } catch (e) {}
-}
-if (tg) goFull();
+const tg = window.Telegram?.WebApp;
 const INIT = tg?.initData || "";
 const $ = (s) => document.querySelector(s);
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const money = (n) => n == null ? "—" : String(Math.round(+n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-const ago = (t) => { if (!t) return "—"; const d = Math.floor((Date.now() - Date.parse(t)) / 864e5); return d <= 0 ? "сегодня" : d === 1 ? "вчера" : d + " дн. назад"; };
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = (n) => n == null ? "—" : (n < 0 ? "−" : "") + String(Math.round(Math.abs(+n))).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const short = (n) => { if (n == null) return ""; const a = Math.abs(n), s = n < 0 ? "−" : ""; return a >= 1e6 ? s + (Math.round(a / 1e5) / 10).toString().replace(".", ",") + " млн" : a >= 1e3 ? s + Math.round(a / 1e3) + " тыс" : s + money(a); };
+const dd = (n) => { n = Math.max(1, n || 1); const m10 = n % 10, m100 = n % 100; return n + (m10 === 1 && m100 !== 11 ? " день" : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? " дня" : " дней"); };
+const fmtD = (d) => { if (!d) return "—"; const [y, m, x] = String(d).slice(0, 10).split("-"); return `${x}.${m}.${y}`; };
+const fmtT = (t) => { if (!t) return ""; const d = new Date(Date.parse(t) + 5 * 3600e3); return `${String(d.getUTCDate()).padStart(2, "0")}.${String(d.getUTCMonth() + 1).padStart(2, "0")} ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`; };
+const todayT = () => new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
+const daysAgo = (d) => d ? Math.round((Date.parse(todayT()) - Date.parse(String(d).slice(0, 10))) / 864e5) : 999;
+const I = {
+  bld: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M9 13h1M9 17h1M14 9h1M14 13h1M14 17h1"/></svg>',
+  inn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7 7 17M7 9v8h8"/></svg>',
+  out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>',
+  back: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+  chk: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
+};
+const SC = { us: ["s-us", "k-us"], pt: ["s-pt", "k-pt"], ok: ["s-ok", "k-ok"], rj: ["s-bad", "k-bad"], rjus: ["s-bad", "k-bad"], na: ["s-pt", "k-pt"] };
+const statText = (d) => d.wait ? `${d.label} ${dd(d.wait)}` : d.label;
+const TILES = [["us", "Ждут нашей подписи", "ice"], ["pt", "Ждут партнёра", ""], ["rj", "Отклонены партнёром", "alert"], ["ok", "Подписаны обеими сторонами", "okt"]];
+const TYPES = [["СФ", "Счета-фактуры"], ["АКТ", "Акты"], ["ДОГ", "Договоры"], ["ТТН", "ТТН"], ["ДОВ", "Доверенности"], ["ПД", "Произвольные документы"], ["ПР", "Прочие"]];
+const LBL = { docs: "Документы", doc: "Документ", partners: "Контрагенты", partner: "Компания" };
+
+let S = { view: "docs", cnt: null, dirf: "all", typ: "all", q: "", more: false, me: "", docs: null, doc: null, cps: null, pf: "all", pq: "", co: null, checking: null, msg: null };
+let STACK = [];
+
 async function api(action, body = {}) {
-  const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-tg-init": INIT }, body: JSON.stringify({ action, ...body }) });
-  return r.json().catch(() => ({ error: "Нет связи с сервером" }));
+  try {
+    const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-tg-init": INIT }, body: JSON.stringify({ action, ...body }) });
+    return await r.json();
+  } catch { return { error: "Нет связи с сервером. Проверьте интернет." }; }
 }
-let S = { tab: "p", q: "", list: null, used: 0, limit: 95, card: null, busy: null };
+function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("on"), 2600); }
+function keepFocus(id) { const i = $("#" + id); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
 
-function partnerCard(p) {
-  const st = p.active ? `<span class="badge">${esc(p.status_name || "Действующее")}</span>` : `<span class="badge bad">⚠️ ${esc(p.status_name || "Недействующее")}</span>`;
-  const row = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : "";
-  return `<div class="box"><div class="big">${esc(p.short_name || p.name)}</div>${st}
-    <dl>${row("ИНН", p.tin)}${row("Полное", p.name)}${row("Руководитель", p.director)}${row("Бухгалтер", p.accountant)}
-    ${row("НДС", p.vat_number ? "плательщик, № " + p.vat_number : "не плательщик НДС")}${row("Вид деятельности", p.oked ? p.oked + (p.oked_name ? " — " + p.oked_name.toLowerCase() : "") : "")}
-    ${row("Форма", p.opf)}${row("Регистрация", [p.registration_date, p.registration_number && "№ " + p.registration_number].filter(Boolean).join(", "))}
-    ${row("Перерегистрация", p.reregistration_date)}${row("Уставный фонд", p.business_fund ? money(p.business_fund) + " сум" : "")}
-    ${row("Адрес", p.address)}${p.liquidation_date ? row("Ликвидация", p.liquidation_date + (p.liquidation_reason ? " — " + p.liquidation_reason : "")) : ""}
-    ${row("Проверено", ago(p.checked_at))}</dl>
-    <div class="row" style="margin-top:12px"><button class="btn" id="back">← К списку</button><button class="btn" id="recheck">Проверить заново</button></div></div>`;
+// ---------- навигация: «назад» по истории шагов, «Главная» на глубине; системная кнопка Telegram — та же история ----------
+function snapshot() { return { view: S.view, docId: S.docId, tin: S.tin }; }
+function go(v, extra = {}) {
+  const same = S.view === v && (extra.docId ?? S.docId) === S.docId && (extra.tin ?? S.tin) === S.tin;
+  if (v === "docs") STACK = []; else if (!same) STACK.push(snapshot());
+  Object.assign(S, extra, { view: v });
+  show();
 }
-
+function back() { const b = STACK.pop() || { view: "docs" }; Object.assign(S, b, { checking: null }); show(); }
+function home() { STACK = []; Object.assign(S, { view: "docs", checking: null }); show(); }
+function navbar(where) {
+  const prev = STACK[STACK.length - 1]?.view || "docs";
+  const homeBtn = prev !== "docs" ? `<button class="homebtn" onclick="home()">Главная</button>` : "";
+  return `<div class="navbar"><button class="backbar" onclick="back()">${I.back}${LBL[prev]}</button>${homeBtn}<div class="where">${where}</div></div>`;
+}
+function syncBack() {
+  if (!tg?.BackButton) return;
+  if (S.view === "docs") tg.BackButton.hide(); else tg.BackButton.show();
+}
+async function show() {
+  window.scrollTo(0, 0); syncBack();
+  if (S.view === "docs") { render(); if (!S.docs) await loadDocs(); }
+  else if (S.view === "doc") { S.doc = null; render(); const r = await api("doc", { id: S.docId }); S.doc = r; render(); }
+  else if (S.view === "partners") { render(); await loadCps(); }
+  else if (S.view === "partner") { if (S.checking !== S.tin) { S.co = null; render(); await loadCo(); } else render(); }
+}
 function render() {
-  const m = $("#main");
-  if (S.tab === "d") { m.innerHTML = `<div class="box empty">Реестр документов Didox появится здесь,<br>как только подключим токен Didox.</div>`; return; }
-  if (S.card) { m.innerHTML = partnerCard(S.card); $("#back").onclick = () => { S.card = null; render(); }; $("#recheck").onclick = () => run(S.card.tin, true); return; }
-  const isTin = /^\d{9}$/.test(S.q);
-  m.innerHTML = `<div class="box"><div class="row"><input id="tin" type="search" autocomplete="off" placeholder="ИНН или название" value="${esc(S.q)}"><button class="btn pri" id="go">Проверить</button></div>
-    <div class="hint" id="st">${S.busy ? `<span class="spin"></span>${esc(S.busy)}` : S.msg ? `<span class="${S.msgErr ? "err" : ""}">${esc(S.msg)}</span>` : `ИНН (9 цифр) — проверка в налоговой. Название — поиск среди известных контрагентов. Проверок сегодня: ${S.used} из ${S.limit}.`}</div></div>
-    <div class="box"><div class="meta" style="margin-bottom:4px">${S.q ? "Найдено" : "Проверенные контрагенты"}</div>
-    <div id="list">${S.list === null ? `<div class="empty"><span class="spin"></span>Загрузка…</div>` : S.list.length ? S.list.map((p) => `<div class="item" data-tin="${esc(p.tin)}"><span class="dot ${p.error ? "err" : p.active ? "" : "bad"}"></span><div class="grow"><div class="nm">${esc(p.name || p.tin)}</div><div class="meta">${esc(p.tin)} · ${esc(p.error ? "не проверен" : p.status_name || "")} · ${ago(p.checked_at)}</div></div></div>`).join("") : S.q ? `<div class="empty">${isTin ? "Этого ИНН ещё нет в базе — нажмите «Проверить»" : "Среди известных контрагентов не нашлось.<br>Налоговая ищет только по ИНН — введите 9 цифр."}</div>` : `<div class="empty">Пока никого не проверяли</div>`}</div></div>`;
-  const tin = $("#tin");
-  const go = $("#go");
-  const upd = () => { go.disabled = !!S.busy || !/^\d{9}$/.test(tin.value.trim()); };
-  let t; tin.oninput = () => { S.q = tin.value.trim(); S.msg = null; upd(); clearTimeout(t); t = setTimeout(load, 300); };
-  tin.onkeydown = (e) => { if (e.key === "Enter" && /^\d{9}$/.test(tin.value.trim())) run(tin.value); };
-  go.onclick = () => run(tin.value);
-  upd();
-  m.querySelectorAll(".item").forEach((el) => el.onclick = () => open(el.dataset.tin));
+  const m = $("#app");
+  m.innerHTML = S.view === "docs" ? docsView() : S.view === "doc" ? docView() : S.view === "partners" ? partnersView() : partnerView();
 }
 
-async function load() { const r = await api("partners", { q: S.q }); if (r.error) { S.msg = r.error; S.msgErr = true; S.list = []; } else { S.list = r.items; S.used = r.used_today; S.limit = r.limit; } render(); }
-async function open(tin) { const r = await api("partner", { tin }); if (r.partner) { S.card = r.partner; render(); } }
+// ---------- документы ----------
+async function loadDocs(append = false) {
+  const off = append ? (S.docs?.items.length || 0) : 0;
+  const r = await api("docs", { cnt: S.cnt, dir: S.dirf, typ: S.typ, q: S.q.trim(), offset: off });
+  if (r.error) { S.docs = { error: r.error, items: [] }; render(); return; }
+  if (append && S.docs) { r.items = S.docs.items.concat(r.items); }
+  S.docs = r; render();
+}
+let qTimer;
+function setQ(v) { S.q = v; render(); keepFocus("q"); clearTimeout(qTimer); qTimer = setTimeout(() => loadDocs(), 350); }
+function setF(k, v) { S[k] = v; S.more = false; S.docs = { ...(S.docs || {}), loading: true }; render(); loadDocs(); }
+function row(d) {
+  const [sc] = SC[d.st] || SC.na;
+  return `<div class="row" tabindex="0" onclick="go('doc',{docId:'${esc(d.id)}'})"><div class="tag" title="${esc(d.type)}" aria-label="${esc(d.type)}">${esc(d.ab)}${d.dir === "in" ? I.inn : I.out}</div>
+  <div class="mid"><div class="t1">№ ${esc(d.no || "—")}</div><div class="t2 ml">${d.dir === "in" ? "Входящий" : "Исходящий"} · ${esc(d.partner || "—")}</div><div class="st ${sc}"><i></i>${esc(statText(d))}</div></div>
+  ${d.sum != null ? `<div class="right"><div class="amt">${short(d.sum)}</div></div>` : ""}</div>`;
+}
+function typeFilter() {
+  const t = S.docs?.types || {};
+  const sel = TYPES.find((x) => x[0] === S.typ);
+  const list = S.more ? `<div class="tlist">${TYPES.map(([k, l]) => `<button class="${S.typ === k ? "on" : ""} ${t[k] ? "" : "zero"}" onclick="setF('typ','${k}')"><span>${l}</span><span class="cnt">${t[k] ?? ""}</span></button>`).join("")}</div>` : "";
+  return `<div class="seg tsel"><button class="${S.typ === "all" ? "on" : ""}" onclick="setF('typ','all')">Все типы</button><button class="dd ${sel ? "on" : ""}" onclick="S.more=!S.more;render()">${sel ? sel[1] : "Выбрать тип"}<span class="caret ${S.more ? "up" : ""}">▾</span></button></div>${list}`;
+}
+function docsView() {
+  const D = S.docs || {}, c = D.counts || {};
+  const board = TILES.map(([k, l, cls]) => `<button class="tile ${cls} ${S.cnt === k ? "on" : ""}" onclick="setF('cnt',S.cnt==='${k}'?null:'${k}')"><span class="n">${c[k] ?? "…"}</span><span class="l">${l}</span></button>`).join("");
+  const seg = `<div class="seg dir">${[["all", "Все"], ["in", "Входящие"], ["out", "Исходящие"]].map(([k, l]) => `<button class="${S.dirf === k ? "on" : ""}" onclick="setF('dirf','${k}')">${l}</button>`).join("")}</div>`;
+  const q = S.q.trim();
+  const inn = /^\d{9}$/.test(q) ? `<div class="inncheck" onclick="openTin('${q}')">${I.chk}<div style="flex:1">Проверить ИНН ${q} в налоговой<small>Карточка компании и документы с ней</small></div></div>` : "";
+  const items = D.items || [];
+  const groups = [["Сегодня", (x) => daysAgo(x.date) <= 0], ["Вчера", (x) => daysAgo(x.date) === 1], ["На этой неделе", (x) => daysAgo(x.date) > 1 && daysAgo(x.date) <= 7], ["Раньше", (x) => daysAgo(x.date) > 7]];
+  let body;
+  if (!S.docs || D.loading && !items.length) body = `<div class="empty"><span class="spin dark"></span>Загружаю документы…</div>`;
+  else if (D.error) body = `<div class="empty err">${esc(D.error)}</div>`;
+  else if (!items.length) body = `<div class="empty">Таких документов нет. Сбросьте фильтр или поиск.</div>`;
+  else body = groups.map(([g, f]) => { const xs = items.filter(f); return xs.length ? `<div class="gh">${g}</div>` + xs.map(row).join("") : ""; }).join("") +
+    (items.length < (D.total || 0) ? `<button class="more-btn" onclick="this.textContent='Загружаю…';loadDocs(true)">Показать ещё (${items.length} из ${D.total})</button>` : "");
+  return `<div class="pad"><div class="bcard"><div class="h1">Документооборот</div><div class="hrow" style="align-items:center;margin-top:8px"><div class="hsub" style="flex:1;margin:0">OMNIS TRADE${S.me ? ", " + esc(S.me) : ""}</div><button class="gbtn" onclick="go('partners')">${I.bld}Контрагенты</button></div></div>
+  <div class="bcard tight"><div class="board">${board}</div></div>
+  <div class="search"><input id="q" type="search" autocomplete="off" placeholder="Номер документа, компания или ИНН" value="${esc(S.q)}" oninput="setQ(this.value)"></div>${inn}
+  <div class="filters">${seg}${typeFilter()}</div>
+  <div class="sheet">${body}</div><div class="foot">${D.synced ? "Обновлено из Didox " + fmtT(D.synced) + ". Проверка каждые 5 минут" : ""}</div></div>`;
+}
 
-async function run(tin, force = false) {
-  tin = String(tin || "").replace(/\D/g, "");
-  if (tin.length !== 9) { S.msg = "Нужно 9 цифр ИНН"; S.msgErr = true; S.card = null; render(); return; }
-  S.card = null; S.msg = null; S.busy = "Отправляю запрос…"; render();
+// ---------- карточка документа ----------
+function docView() {
+  const nav = navbar("Карточка документа");
+  if (!S.doc) return `<div class="pad">${nav}<div class="sheet card"><span class="spin dark"></span>Загружаю документ…</div></div>`;
+  if (S.doc.error) return `<div class="pad">${nav}<div class="sheet card err">${esc(S.doc.error)}</div></div>`;
+  const d = S.doc.doc, [, kc] = SC[d.st] || SC.na;
+  const ours = d.dir === "in" ? (d.st === "us" ? "wait" : d.st === "rjus" ? "bad" : d.st === "ok" ? "ok" : "") : "ok";
+  const theirs = d.dir === "in" ? "ok" : d.st === "pt" ? "wait" : d.st === "rj" ? "bad" : d.st === "ok" ? "ok" : "";
+  const n1 = d.dir === "in" ? ["Партнёр", theirs] : ["OMNIS", ours], n2 = d.dir === "in" ? ["OMNIS", ours] : ["Партнёр", theirs];
+  const nd = ([l, s]) => `<div class="node ${s}"><b>${s === "ok" ? "✓" : s === "bad" ? "✕" : "…"}</b>${l}</div>`;
+  const sig = ours && theirs ? (ours === "ok" && theirs === "ok" ? ["Подписан обеими сторонами", "s-ok"] : theirs === "bad" ? ["Партнёр отказался подписать", "s-bad"] : ours === "bad" ? ["OMNIS отказался подписать", "s-bad"] : ours === "wait" ? [`Ждёт подписи OMNIS ${dd(d.wait)}`, "s-us"] : [`Ждёт подписи партнёра ${dd(d.wait)}`, "s-us"]) : null;
+  const deal = (S.doc.deal || []).length > 1 ? `<div class="sheet" style="padding:6px 14px 10px"><div class="gh">Документы по договору № ${esc(d.contract)}</div>${S.doc.deal.map((x) => `<div class="drow ${x.id === d.id ? "cur" : ""}" ${x.id === d.id ? "" : `onclick="go('doc',{docId:'${esc(x.id)}'})"`}><div class="tag">${esc(x.ab)}${x.dir === "in" ? I.inn : I.out}</div><div class="mid"><div class="t1" style="font-size:14px">${esc(x.type)} № ${esc(x.no || "—")}</div><div class="mini">${fmtD(x.date)} · <span class="${(SC[x.st] || SC.na)[0]}">${esc(x.label)}</span></div></div>${x.sum != null ? `<div class="right"><div class="amt" style="font-size:17px">${short(x.sum)}</div></div>` : ""}</div>`).join("")}</div>` : "";
+  const hist = (S.doc.history || []).length ? `<div class="sheet" style="padding:6px 14px"><div class="gh">История</div><div class="tl">${S.doc.history.map((h) => `<div class="tli"><i></i><b>${fmtT(h.t)}</b><span>${esc(h.s)}</span></div>`).join("")}</div></div>` : "";
+  return `<div class="pad">${nav}
+  <div class="sheet card"><div class="ctitle">${esc(d.type)} № ${esc(d.no || "—")}</div><div class="csub">${d.dir === "in" ? "Входящий" : "Исходящий"} · от ${fmtD(d.date)}</div>
+  <div class="chip ${kc}">${esc(statText(d))}</div>
+  ${d.reason ? `<div class="warnbox">${d.st === "rjus" ? "Наша причина отказа" : d.st === "rj" ? "Причина отказа партнёра" : "Комментарий"}: ${esc(d.reason)}</div>` : ""}
+  <div style="margin-top:8px">
+  <div class="kv"><span>Контрагент</span><span class="lnk" onclick="go('partner',{tin:'${esc(d.tin)}'})">${esc(d.partner || d.tin || "—")} ›</span></div>
+  ${d.sum != null ? `<div class="kv"><span>Сумма</span><span>${money(d.sum)} сум</span></div>` : ""}
+  ${d.contract ? `<div class="kv"><span>Договор</span><span>№ ${esc(d.contract)}${d.contract_date ? " от " + fmtD(d.contract_date) : ""}</span></div>` : ""}
+  </div>
+  <div class="btns"><button class="btn" id="pdfbtn" onclick="sendPdf('${esc(d.id)}')">PDF в чат</button><button class="btn pri" onclick="openDidox()">Открыть в Didox</button></div>
+  ${d.st === "us" ? `<div class="note">Подпись ставится в Didox ключом E-IMZO. Из приложения подписать нельзя.</div>` : ""}
+  </div>${deal}${hist}
+  ${sig ? `<div class="sheet" style="padding:6px 14px 14px"><div class="gh">Подписи</div><div class="track">${nd(n1)}<div class="bar ${n1[1] === "ok" && n2[1] === "ok" ? "ok" : ""}"></div>${nd(n2)}</div><div class="sigtext ${sig[1]}">${sig[0]}</div></div>` : ""}</div>`;
+}
+async function sendPdf(id) {
+  const b = $("#pdfbtn"); if (b) { b.disabled = true; b.textContent = "Отправляю…"; }
+  const r = await api("pdf", { id });
+  if (b) { b.disabled = false; b.textContent = "PDF в чат"; }
+  if (r.ok) { toast("PDF отправлен в чат с ботом"); tg?.HapticFeedback?.notificationOccurred("success"); } else toast(r.error || "Не получилось");
+}
+function openDidox() { const u = "https://app.didox.uz/"; if (tg?.openLink) tg.openLink(u); else window.open(u, "_blank"); }
+
+// ---------- контрагенты ----------
+async function loadCps() { const r = await api("cps", { f: S.pf, q: S.pq.trim() }); S.cps = r; render(); }
+let pqTimer;
+function setPq(v) { S.pq = v; render(); keepFocus("pq"); clearTimeout(pqTimer); pqTimer = setTimeout(loadCps, 350); }
+function partnersView() {
+  const C = S.cps || {}, c = C.counts || {};
+  const F = [["att", "Требуют внимания", "alert"], ["all", "Все контрагенты", ""], ["buy", "Покупатели", ""], ["sup", "Поставщики", ""]];
+  const board = F.map(([k, l, cls]) => `<button class="tile ${cls} ${S.pf === k ? "on" : ""}" onclick="S.pf='${k}';loadCps()"><span class="n">${c[k] ?? "…"}</span><span class="l">${l}</span></button>`).join("");
+  const role = (x) => x.buy && x.sup ? "Покупатель и поставщик" : x.buy ? "Покупатель" : "Поставщик";
+  const when = (d) => { const n = daysAgo(d); return n <= 0 ? "документ сегодня" : n === 1 ? "документ вчера" : n > 900 ? "" : `документ ${dd(n)} назад`; };
+  const q = S.pq.trim(), can = /^\d{9}$/.test(q);
+  let body;
+  if (!S.cps) body = `<div class="empty"><span class="spin dark"></span>Загружаю…</div>`;
+  else if (C.error) body = `<div class="empty err">${esc(C.error)}</div>`;
+  else body = (C.items || []).map((x) => `<div class="row" tabindex="0" onclick="go('partner',{tin:'${esc(x.tin)}'})"><span class="pdot" style="background:${x.warn ? "var(--alert)" : x.why.length ? "#2F6FD0" : x.active === true ? "var(--ok)" : "var(--gb)"}"></span>
+    <div class="mid"><div class="t1">${esc(x.name || x.tin)}</div><div class="t2 ml">${role(x)}, ${when(x.last)}</div>${x.why.length ? `<div class="why ${x.warn ? "s-bad" : "s-us"}">${esc(x.why.join(" · "))}</div>` : ""}</div>
+    ${x.turn ? `<div class="right"><div class="amt">${short(x.turn)}</div><div class="t2">за месяц</div></div>` : ""}</div>`).join("") || `<div class="empty">Никого не нашли. Введите 9 цифр ИНН, чтобы проверить новую компанию.</div>`;
+  return `<div class="pad">${navbar("Контрагенты")}<div class="bcard tight"><div class="board">${board}</div></div>
+  <div class="search"><input id="pq" type="search" autocomplete="off" placeholder="ИНН или название" value="${esc(S.pq)}" oninput="setPq(this.value)"></div>
+  ${can ? `<div class="inncheck" onclick="openTin('${q}')">${I.chk}<div style="flex:1">Проверить ИНН ${q} в налоговой<small>Проверок сегодня: ${C.used_today ?? "—"} из ${C.limit ?? 95}</small></div></div>` : ""}
+  <div class="sheet">${body}</div><div class="foot">Серая точка — компания ещё не проверена в налоговой</div></div>`;
+}
+
+// ---------- карточка компании ----------
+async function loadCo() { const r = await api("company", { tin: S.tin }); S.co = r; render(); }
+function openTin(tin) { go("partner", { tin }); }
+async function checkTin(force) {
+  const tin = S.tin; S.checking = tin; S.msg = null; render();
   const r = await api("check", { tin, force });
-  if (r.error) { S.busy = null; S.msg = r.error; S.msgErr = true; render(); return; }
-  if (r.partner && !r.queued) { S.busy = null; S.card = r.partner; tg?.HapticFeedback?.notificationOccurred("success"); render(); load(); return; }
-  S.busy = "Запрос в налоговую через шлюз в Ташкенте… обычно до минуты"; render();
-  const t0 = Date.now();
-  while (Date.now() - t0 < 180e3) {
-    await new Promise((ok) => setTimeout(ok, 2000));
-    const j = await api("job", { id: r.job });
-    if (j.status === "done" && j.partner) { S.busy = null; S.card = j.partner; S.q = ""; tg?.HapticFeedback?.notificationOccurred("success"); render(); load(); return; }
-    if (j.status === "error" || j.error) { S.busy = null; S.msg = j.error || "Ошибка проверки"; S.msgErr = true; render(); load(); return; }
+  if (r.error) { S.checking = null; S.msg = r.error; await loadCo(); return; }
+  if (r.queued) {
+    const t0 = Date.now();
+    while (Date.now() - t0 < 180e3 && S.checking === tin) {
+      await new Promise((ok) => setTimeout(ok, 2000));
+      const j = await api("job", { id: r.job });
+      if (j.status === "done") break;
+      if (j.status === "error" || j.error) { S.msg = j.error || "Ошибка проверки"; break; }
+    }
   }
-  S.busy = null; S.msg = "Налоговая отвечает долго. Результат появится в списке — загляните через пару минут."; S.msgErr = false; render();
+  if (S.checking === tin) { S.checking = null; await loadCo(); if (!S.msg) { toast("Карточка из налоговой обновлена"); tg?.HapticFeedback?.notificationOccurred("success"); } }
+}
+function partnerView() {
+  const nav = navbar("Карточка компании");
+  if (S.checking === S.tin) return `<div class="pad">${nav}<div class="sheet card"><span class="spin dark"></span>Запрос в налоговую через сервер в Ташкенте, обычно 10–20 секунд</div></div>`;
+  if (!S.co) return `<div class="pad">${nav}<div class="sheet card"><span class="spin dark"></span>Загружаю…</div></div>`;
+  if (S.co.error) return `<div class="pad">${nav}<div class="sheet card err">${esc(S.co.error)}</div></div>`;
+  const co = S.co, p = co.partner, kv = (k, v) => v ? `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>` : "";
+  const tax = p ? `<div class="chip ${p.active ? "k-ok" : "k-bad"}">${esc(p.status_name || (p.active ? "Действующее" : "Недействующее"))}</div>` : `<div class="chip k-pt">Ещё не проверена в налоговой</div>`;
+  const fields = p ? kv("НДС", p.vat_number ? "Плательщик, № " + p.vat_number : "Не плательщик НДС") + kv("Руководитель", p.director) + kv("Бухгалтер", p.accountant) + kv("ОКЭД", p.oked ? p.oked + (p.oked_name ? ", " + p.oked_name.toLowerCase() : "") : "") + kv("Зарегистрирована", p.registration_date) + kv("Адрес", p.address) + (p.liquidation_date ? kv("Ликвидация", p.liquidation_date + (p.liquidation_reason ? ", " + p.liquidation_reason : "")) : "") : "";
+  const checked = p ? `<div class="kv"><span>Проверена в налоговой</span><span>${fmtT(p.checked_at)} <button class="upd" onclick="checkTin(true)">обновить</button></span></div>` : "";
+  return `<div class="pad">${nav}
+  <div class="sheet card"><div class="ctitle">${esc(co.name || "ИНН " + co.tin)}</div><div class="csub">ИНН ${esc(co.tin)}</div>${tax}
+  ${S.msg ? `<div class="warnbox">${esc(S.msg)}</div>` : ""}
+  <div style="margin-top:8px">${co.turn ? kv("Оборот за месяц", money(co.turn) + " сум") : ""}${fields}${checked}</div>
+  ${p ? "" : `<div class="btns" style="grid-template-columns:1fr"><button class="btn pri" onclick="checkTin(false)">Проверить в налоговой</button></div>`}
+  </div>
+  <div class="sheet"><div class="gh">Документы с ними, ${co.docs.length}${co.docs.length >= 100 ? "+" : ""}</div>${co.docs.map(row).join("") || '<div class="empty">Документов в Didox с этой компанией нет</div>'}</div></div>`;
 }
 
-document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => { document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b)); S.tab = b.dataset.t; S.card = null; render(); });
+// ---------- запуск ----------
 (async () => {
-  if (!INIT) { $("#main").innerHTML = `<div class="box empty">Откройте через бота <b>@omnis_docflow_bot</b> в Telegram.</div>`; return; }
+  if (tg) {
+    tg.ready(); tg.expand();
+    try {
+      const mobile = tg.platform === "ios" || tg.platform === "android";
+      if (tg.isVersionAtLeast?.("7.7")) tg.disableVerticalSwipes();
+      if (mobile && tg.isVersionAtLeast?.("8.0") && !tg.isFullscreen) tg.requestFullscreen();
+    } catch { /* старый Telegram */ }
+    tg.BackButton?.onClick(back);
+    const theme = () => document.documentElement.classList.toggle("dark", tg.colorScheme === "dark");
+    theme(); tg.onEvent?.("themeChanged", theme);
+  } else if (window.matchMedia?.("(prefers-color-scheme: dark)").matches) document.documentElement.classList.add("dark");
+  if (!INIT) { $("#app").innerHTML = `<div class="pad"><div class="sheet card center">Откройте через бота <b>@omnis_docflow_bot</b> в Telegram.</div></div>`; return; }
   render();
   const me = await api("me");
-  if (me.error) { $("#main").innerHTML = `<div class="box empty err">${esc(me.error)}</div>`; return; }
-  $("#who").textContent = me.name;
-  load();
+  if (me.error) { $("#app").innerHTML = `<div class="pad"><div class="sheet card err">${esc(me.error)}</div></div>`; return; }
+  S.me = me.name || "";
+  await loadDocs();
 })();
+
 </script>
 </body>
 </html>
